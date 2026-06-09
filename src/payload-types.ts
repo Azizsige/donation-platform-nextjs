@@ -68,6 +68,13 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    program: Program;
+    kegiatan: Kegiatan;
+    campaign: Campaign;
+    donasi: Donasi;
+    blog: Blog;
+    galeri: Galeri;
+    tim: Tim;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -77,6 +84,13 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    program: ProgramSelect<false> | ProgramSelect<true>;
+    kegiatan: KegiatanSelect<false> | KegiatanSelect<true>;
+    campaign: CampaignSelect<false> | CampaignSelect<true>;
+    donasi: DonasiSelect<false> | DonasiSelect<true>;
+    blog: BlogSelect<false> | BlogSelect<true>;
+    galeri: GaleriSelect<false> | GaleriSelect<true>;
+    tim: TimSelect<false> | TimSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -84,7 +98,7 @@ export interface Config {
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
   globals: {};
@@ -122,7 +136,8 @@ export interface UserAuthOperations {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  role: 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -144,11 +159,44 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "program".
+ */
+export interface Program {
+  id: number;
+  title: string;
+  /**
+   * URL-friendly version of the title. Contoh: program-beasiswa
+   */
+  slug: string;
+  description: string;
+  category: 'edukasi' | 'sosial' | 'kesehatan' | 'lingkungan';
+  status: 'aktif' | 'selesai' | 'draft';
+  image: number | Media;
+  /**
+   * Contoh: {"penerima": 120, "lokasi": "Surabaya"}
+   */
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
-  alt: string;
+  id: number;
+  /**
+   * Teks alternatif untuk SEO + accessibility
+   */
+  alt?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -163,10 +211,169 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kegiatan".
+ */
+export interface Kegiatan {
+  id: number;
+  title: string;
+  /**
+   * Contoh: bazar-amal-2025
+   */
+  slug: string;
+  date: string;
+  location: string;
+  status: 'upcoming' | 'berlangsung' | 'selesai';
+  description: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campaign".
+ */
+export interface Campaign {
+  id: number;
+  title: string;
+  /**
+   * Target donasi dalam Rupiah. Contoh: 10000000
+   */
+  target: number;
+  /**
+   * Total terkumpul — diupdate otomatis via webhook Midtrans
+   */
+  collected?: number | null;
+  deadline: string;
+  /**
+   * Program yang terkait dengan campaign ini
+   */
+  program: number | Program;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donasi".
+ */
+export interface Donasi {
+  id: number;
+  donatur_name: string;
+  email: string;
+  /**
+   * Nominal donasi dalam Rupiah
+   */
+  amount: number;
+  campaign: number | Campaign;
+  status: 'pending' | 'paid' | 'failed' | 'expired';
+  /**
+   * Transaction ID dari Midtrans — diisi otomatis
+   */
+  midtrans_id?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog".
+ */
+export interface Blog {
+  id: number;
+  title: string;
+  /**
+   * Contoh: tips-donasi-ramadan-2025
+   */
+  slug: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  category: 'berita' | 'tips' | 'inspirasi' | 'program';
+  featured_image: number | Media;
+  /**
+   * Tanggal publish artikel
+   */
+  published_at: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "galeri".
+ */
+export interface Galeri {
+  id: number;
+  image: number | Media;
+  /**
+   * Deskripsi foto untuk accessibility. Contoh: Pembagian sembako di Surabaya
+   */
+  alt: string;
+  /**
+   * Kegiatan yang terkait — opsional
+   */
+  kegiatan?: (number | null) | Kegiatan;
+  /**
+   * Tahun foto diambil. Contoh: 2025
+   */
+  year: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tim".
+ */
+export interface Tim {
+  id: number;
+  name: string;
+  /**
+   * Jabatan/posisi. Contoh: Ketua Yayasan
+   */
+  role: string;
+  photo: number | Media;
+  /**
+   * Urutan tampil di halaman Tentang. Angka kecil = tampil duluan
+   */
+  order: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -183,20 +390,48 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
         relationTo: 'users';
-        value: string | User;
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'program';
+        value: number | Program;
+      } | null)
+    | ({
+        relationTo: 'kegiatan';
+        value: number | Kegiatan;
+      } | null)
+    | ({
+        relationTo: 'campaign';
+        value: number | Campaign;
+      } | null)
+    | ({
+        relationTo: 'donasi';
+        value: number | Donasi;
+      } | null)
+    | ({
+        relationTo: 'blog';
+        value: number | Blog;
+      } | null)
+    | ({
+        relationTo: 'galeri';
+        value: number | Galeri;
+      } | null)
+    | ({
+        relationTo: 'tim';
+        value: number | Tim;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -206,10 +441,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -229,7 +464,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -240,6 +475,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -256,6 +492,107 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "program_select".
+ */
+export interface ProgramSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  category?: T;
+  status?: T;
+  image?: T;
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kegiatan_select".
+ */
+export interface KegiatanSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  date?: T;
+  location?: T;
+  status?: T;
+  description?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campaign_select".
+ */
+export interface CampaignSelect<T extends boolean = true> {
+  title?: T;
+  target?: T;
+  collected?: T;
+  deadline?: T;
+  program?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donasi_select".
+ */
+export interface DonasiSelect<T extends boolean = true> {
+  donatur_name?: T;
+  email?: T;
+  amount?: T;
+  campaign?: T;
+  status?: T;
+  midtrans_id?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog_select".
+ */
+export interface BlogSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  content?: T;
+  category?: T;
+  featured_image?: T;
+  published_at?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "galeri_select".
+ */
+export interface GaleriSelect<T extends boolean = true> {
+  image?: T;
+  alt?: T;
+  kegiatan?: T;
+  year?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tim_select".
+ */
+export interface TimSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  photo?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

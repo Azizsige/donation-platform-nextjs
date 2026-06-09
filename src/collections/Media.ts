@@ -1,7 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
-export const Media: CollectionConfig = {
+const Media: CollectionConfig = {
   slug: 'media',
+  upload: true,
+  admin: {
+    useAsTitle: 'filename',
+  },
   access: {
     read: () => true,
   },
@@ -9,8 +13,11 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
-      required: true,
+      admin: {
+        description: 'Teks alternatif untuk SEO + accessibility',
+      },
     },
   ],
-  upload: true,
 }
+
+export default Media
